@@ -1,0 +1,67 @@
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --ink: #0c0c0f;
+  --paper: #faf9f6;
+  --cream: #f0ede6;
+  --copper: #b5550a;
+  --copper-light: #e8783a;
+  --copper-muted: #f5e8de;
+  --slate: #4a4a5a;
+  --mist: #9898a8;
+  --border: #ddd9d0;
+  --success: #1a6b3a;
+  --success-bg: #e8f5ee;
+  --error: #8b1a1a;
+  --error-bg: #fdeaea;
+  --shadow: 0 1px 3px rgba(12,12,15,0.08), 0 4px 16px rgba(12,12,15,0.06);
+  --shadow-lg: 0 8px 40px rgba(12,12,15,0.12);
+}
+
+html, body {
+  height: 100%;
+}
+
+body {
+  font-family: 'DM Sans', system-ui, sans-serif;
+  background-color: var(--paper);
+  color: var(--ink);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+#root {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--cream); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+/* Animations */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+@keyframes shimmer {
+  0%   { background-position: -200% center; }
+  100% { background-position:  200% center; }
+}
+@keyframes pulse-ring {
+  0%   { transform: scale(1); opacity: 1; }
+  100% { transform: scale(1.6); opacity: 0; }
+}
+
+.fade-up {
+  animation: fadeUp 0.5s ease both;
+}

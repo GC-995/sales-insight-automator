@@ -1,0 +1,97 @@
+name: CI — Build & Lint
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+jobs:
+  # ─── Backend ────────────────────────────────────────────────
+  backend-lint-test:
+    name: Backend · Lint & Test
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: backend
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt pytest httpx pytest-asyncio
+
+      - name: Lint with Ruff
+        run: |
+          pip install ruff
+          ruff check app/
+
+      - name: Run tests
+        env:
+          GEMINI_API_KEY: test-key
+          SMTP_USER: test@test.com
+          SMTP_PASSWORD: password
+        run: pytest tests/ -v --tb=short
+
+  # ─── Frontend ───────────────────────────────────────────────
+  frontend-lint-build:
+    name: Frontend · Lint & Build
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: frontend
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Build
+        run: npm run build
+        env:
+          VITE_API_URL: https://api.example.com
+
+  # ─── Docker ─────────────────────────────────────────────────
+  docker-build:
+    name: Docker · Validate Build
+    runs-on: ubuntu-latest
+    needs: [backend-lint-test, frontend-lint-build]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build backend image
+        run: docker build -t sales-insight-backend ./backend
+
+      - name: Build frontend image
+        run: docker build -t sales-insight-frontend ./frontend
+
+      - name: Smoke test — backend starts
+        run: |
+          docker run -d --name backend-smoke \
+            -e GEMINI_API_KEY=test \
+            -e SMTP_USER=test@test.com \
+            -e SMTP_PASSWORD=test \
+            -p 8000:8000 sales-insight-backend
+          sleep 8
+          curl --fail http://localhost:8000/health
+          docker stop backend-smoke
